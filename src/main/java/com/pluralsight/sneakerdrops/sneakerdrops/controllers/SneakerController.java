@@ -6,6 +6,7 @@ import com.pluralsight.sneakerdrops.sneakerdrops.service.SneakerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -13,6 +14,7 @@ import java.util.List;
 @RequestMapping("/api/sneakers")
 @CrossOrigin
 public class SneakerController {
+
 
     private final SneakerService sneakerService;
 
@@ -32,7 +34,11 @@ public class SneakerController {
 
     @GetMapping("/{id}")
     public Sneaker findById(@PathVariable long id){
-        return sneakerService.byId(id);
+        Sneaker sneaker = sneakerService.byId(id);
+        if(sneaker == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id: " + id);
+        }
+        return sneaker;
     }
 
     @GetMapping("/count")
@@ -48,11 +54,18 @@ public class SneakerController {
 
     @PutMapping("/{id}")
     public Sneaker updateSneaker(@PathVariable long id, @RequestBody Sneaker sneaker){
-       return sneakerService.updateSneaker(id, sneaker);
+        Sneaker updatedSneaker = sneakerService.updateSneaker(id, sneaker);
+        if(updatedSneaker == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id: " + id);
+        }
+        return updatedSneaker;
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id){
+        if(sneakerService.byId(id) == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id: " + id);
+        }
         sneakerService.delete(id);
         return ResponseEntity.noContent().build();
     }
